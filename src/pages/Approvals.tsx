@@ -222,7 +222,8 @@ export function Approvals({ role }: { role: Role }) {
 
               <div className="approval-meta">
                 <span>
-                  Agent <code>{approval.agentId.slice(0, 8)}…</code>
+                  Agent{' '}
+                  <strong>{approval.agentName || `${approval.agentId.slice(0, 8)}…`}</strong>
                 </span>
                 <span>Requested {formatTime(approval.createdAt)}</span>
                 {approval.decidedBy && (

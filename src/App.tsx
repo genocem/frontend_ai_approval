@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { logout, probeRole, refreshCsrf } from './api/auth';
+import { listApprovals } from './api/approvals';
 import type { Role } from './types';
 import { Login } from './pages/Login';
 import { Agents } from './pages/Agents';
@@ -12,6 +13,7 @@ export default function App() {
   const [role, setRole] = useState<Role | null>(null);
   const [tab, setTab] = useState<Tab>('agents');
   const [signingOut, setSigningOut] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const refreshRole = useCallback(async () => {
     const next = await probeRole();
@@ -30,6 +32,29 @@ export default function App() {
   useEffect(() => {
     void refreshRole();
   }, [refreshRole]);
+
+  // Show how many approvals are waiting without opening the tab.
+  useEffect(() => {
+    if (role === null || role === 'none') {
+      setPendingCount(0);
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      try {
+        const pending = await listApprovals('PENDING');
+        if (active) setPendingCount(pending.length);
+      } catch {
+        // Non-fatal: the Approvals tab surfaces the real error.
+      }
+    };
+    void load();
+    const id = window.setInterval(() => void load(), 5000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [role]);
 
   const handleLogout = async () => {
     setSigningOut(true);
@@ -74,6 +99,7 @@ export default function App() {
             onClick={() => setTab('approvals')}
           >
             Approvals
+            {pendingCount > 0 && <span className="tab-badge">{pendingCount}</span>}
           </button>
           <button
             className={tab === 'token' ? 'active' : ''}

@@ -7,19 +7,22 @@ production the built assets are served by the auth server itself.
 ## Scope (MVP)
 
 - Form login as `admin` or `approver`
-- Agents (admin): list registered OAuth 2.0 clients and register new ones,
-  revealing the one-time client secret
+- Agents (admin): list registered OAuth 2.0 clients, register new ones,
+  revealing the one-time client secret, and revoke credentials
+- Approvals: live pending/approved/rejected list with approve/reject actions
+  and a pending counter in the tab
 - Token playground: request a client-credentials JWT, decode its claims, and
   call the protected `/api/tools/demo` endpoint
 
-An approvals dashboard is planned for phase 2.
+The approvals tab polls the server every few seconds, so requests raised by
+the Python agent appear without a refresh.
 
 ## Run locally
 
 The auth server must be running on `http://localhost:9000`.
 
 ```bash
-cd frontend
+cd frontend_ai_approval
 npm install
 npm run dev        # http://localhost:5173
 ```
@@ -102,7 +105,7 @@ image directly.
 src/
 ├── api/          client, auth, agents, token, tools
 ├── components/   AgentTable, RegisterAgentForm, SecretReveal, JwtInspector
-├── pages/        Login, Agents, TokenPlayground
+├── pages/        Login, Agents, Approvals, TokenPlayground
 ├── App.tsx       role-aware shell + tabs
 └── types.ts
 ```

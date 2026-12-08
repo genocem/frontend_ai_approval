@@ -43,6 +43,7 @@ export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export interface ApprovalResponse {
   id: string;
   agentId: string;
+  agentName: string;
   action: string;
   resourceId: string;
   description: string | null;
